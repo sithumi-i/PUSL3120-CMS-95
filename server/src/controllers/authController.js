@@ -1,8 +1,15 @@
-
 const mongoose = require("mongoose");
 const User = require("../models/User");
 const Workspace = require("../models/Workspace");
-const { hashPassword } = require("../services/passwordService");
+const {
+  hashPassword,
+  comparePassword,
+} = require("../services/passwordService");
+
+const {
+  generateAccessToken,
+  generateRefreshToken,
+} = require("../services/tokenService");
 
 async function register(req, res) {
   const {
@@ -65,8 +72,7 @@ async function register(req, res) {
   // Organization workspace requires a name
   if (
     workspaceType === "organization" &&
-    (typeof workspaceName !== "string" ||
-      !workspaceName.trim())
+    (typeof workspaceName !== "string" || !workspaceName.trim())
   ) {
     return res.status(400).json({
       success: false,
@@ -153,10 +159,7 @@ async function register(req, res) {
           _id: createdWorkspace._id,
         });
       } catch (cleanupError) {
-        console.error(
-          "Workspace cleanup failed:",
-          cleanupError.message
-        );
+        console.error("Workspace cleanup failed:", cleanupError.message);
       }
     }
 
@@ -177,6 +180,116 @@ async function register(req, res) {
   }
 }
 
+async function login(req, res) {
+  const { email, password } = req.body || {};
+
+  // Validate login inputs
+  if (
+    typeof email !== "string" ||
+    typeof password !== "string" ||
+    !email.trim() ||
+    !password ||
+    Buffer.byteLength(password, "utf8") > 72
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: "Valid email and password are required",
+    });
+  }
+
+  const normalizedEmail = email.trim().toLowerCase();
+
+  try {
+    // Find user and retrieve password hash
+    const user = await User.findOne({
+      email: normalizedEmail,
+    }).select("+passwordHash");
+
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid email or password",
+      });
+    }
+
+    // Verify password
+    const isPasswordValid = await comparePassword(password, user.passwordHash);
+
+    if (!isPasswordValid) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid email or password",
+      });
+    }
+
+    // Check user account status
+    if (user.status !== "active") {
+      return res.status(403).json({
+        success: false,
+        message: "Your account is inactive",
+      });
+    }
+
+    // Check workspace status
+    const workspace = await Workspace.findById(user.workspaceId);
+
+    if (!workspace || workspace.status !== "active") {
+      return res.status(403).json({
+        success: false,
+        message: "Workspace is unavailable",
+      });
+    }
+
+    // Generate JWT tokens
+    const accessToken = generateAccessToken(user);
+    const refreshToken = generateRefreshToken(user);
+
+    // Update last login timestamp
+    user.lastLoginAt = new Date();
+    await user.save();
+
+    // Store refresh token in an HTTP-only cookie
+    res.cookie("refreshToken", refreshToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+      path: "/api/auth",
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "Login successful",
+      data: {
+        accessToken,
+        user: {
+          id: user._id,
+          name: user.name,
+          email: user.email,
+          role: user.role,
+          workspaceId: user.workspaceId,
+          status: user.status,
+          lastLoginAt: user.lastLoginAt,
+        },
+        workspace: {
+          id: workspace._id,
+          name: workspace.name,
+          type: workspace.type,
+          status: workspace.status,
+        },
+      },
+    });
+  } catch (error) {
+    console.error("Login failed:", error.name);
+
+    return res.status(500).json({
+      success: false,
+      message: "Login failed",
+    });
+  }
+}
+
 module.exports = {
   register,
+  login,
 };
