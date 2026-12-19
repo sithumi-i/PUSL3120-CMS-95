@@ -1,6 +1,8 @@
+
 const mongoose = require("mongoose");
 const User = require("../models/User");
 const Workspace = require("../models/Workspace");
+
 const {
   hashPassword,
   comparePassword,
@@ -8,8 +10,18 @@ const {
 
 const {
   generateAccessToken,
-  generateRefreshToken,
+  verifyRefreshToken,
 } = require("../services/tokenService");
+
+const {
+  createRefreshSession,
+  rotateRefreshSession,
+  revokeRefreshSession,
+} = require("../services/refreshSessionService");
+
+// ==========================================
+// REGISTER
+// ==========================================
 
 async function register(req, res) {
   const {
@@ -159,7 +171,10 @@ async function register(req, res) {
           _id: createdWorkspace._id,
         });
       } catch (cleanupError) {
-        console.error("Workspace cleanup failed:", cleanupError.message);
+        console.error(
+          "Workspace cleanup failed:",
+          cleanupError.message
+        );
       }
     }
 
@@ -179,6 +194,10 @@ async function register(req, res) {
     });
   }
 }
+
+// ==========================================
+// LOGIN
+// ==========================================
 
 async function login(req, res) {
   const { email, password } = req.body || {};
@@ -213,7 +232,10 @@ async function login(req, res) {
     }
 
     // Verify password
-    const isPasswordValid = await comparePassword(password, user.passwordHash);
+    const isPasswordValid = await comparePassword(
+      password,
+      user.passwordHash
+    );
 
     if (!isPasswordValid) {
       return res.status(401).json({
@@ -231,7 +253,9 @@ async function login(req, res) {
     }
 
     // Check workspace status
-    const workspace = await Workspace.findById(user.workspaceId);
+    const workspace = await Workspace.findById(
+      user.workspaceId
+    );
 
     if (!workspace || workspace.status !== "active") {
       return res.status(403).json({
@@ -240,13 +264,15 @@ async function login(req, res) {
       });
     }
 
-    // Generate JWT tokens
+    // Generate access token
     const accessToken = generateAccessToken(user);
-    const refreshToken = generateRefreshToken(user);
 
     // Update last login timestamp
     user.lastLoginAt = new Date();
     await user.save();
+
+    // Generate refresh token and save hashed session
+    const refreshToken = await createRefreshSession(user);
 
     // Store refresh token in an HTTP-only cookie
     res.cookie("refreshToken", refreshToken, {
@@ -289,7 +315,141 @@ async function login(req, res) {
   }
 }
 
+// ==========================================
+// REFRESH TOKEN
+// ==========================================
+
+async function refresh(req, res) {
+  const oldToken = req.cookies?.refreshToken;
+
+  // Check refresh token cookie
+  if (!oldToken) {
+    return res.status(401).json({
+      success: false,
+      message: "Refresh token required",
+    });
+  }
+
+  let decoded;
+
+  // Verify refresh token
+  try {
+    decoded = verifyRefreshToken(oldToken);
+  } catch {
+    return res.status(401).json({
+      success: false,
+      message: "Invalid or expired refresh token",
+    });
+  }
+
+  try {
+    // Check user account
+    const user = await User.findById(decoded.sub);
+
+    if (!user || user.status !== "active") {
+      return res.status(403).json({
+        success: false,
+        message: "Account unavailable",
+      });
+    }
+
+    // Check workspace
+    const workspace = await Workspace.findById(
+      user.workspaceId
+    );
+
+    if (!workspace || workspace.status !== "active") {
+      return res.status(403).json({
+        success: false,
+        message: "Workspace unavailable",
+      });
+    }
+
+    // Generate new access token
+    const accessToken = generateAccessToken(user);
+
+    // Rotate refresh token
+    const newRefreshToken = await rotateRefreshSession(
+      oldToken,
+      user
+    );
+
+    // Reject invalid, expired or previously used sessions
+    if (!newRefreshToken) {
+      return res.status(401).json({
+        success: false,
+        message: "Refresh session is invalid or expired",
+      });
+    }
+
+    // Replace old refresh token cookie
+    res.cookie("refreshToken", newRefreshToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+      path: "/api/auth",
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "Token refreshed successfully",
+      data: {
+        accessToken,
+      },
+    });
+  } catch (error) {
+    console.error("Refresh failed:", error.name);
+
+    return res.status(500).json({
+      success: false,
+      message: "Token refresh failed",
+    });
+  }
+}
+
+// ==========================================
+// LOGOUT
+// ==========================================
+
+async function logout(req, res) {
+  const token = req.cookies?.refreshToken;
+
+  try {
+    // Revoke refresh session in database
+    if (token) {
+      await revokeRefreshSession(token);
+    }
+
+    // Remove refresh token cookie
+    res.clearCookie("refreshToken", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      path: "/api/auth",
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "Logout successful",
+    });
+  } catch (error) {
+    console.error("Logout failed:", error.name);
+
+    return res.status(500).json({
+      success: false,
+      message: "Logout failed",
+    });
+  }
+}
+
+// ==========================================
+// EXPORT CONTROLLERS
+// ==========================================
+
 module.exports = {
   register,
   login,
+  refresh,
+  logout,
 };

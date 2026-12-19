@@ -1,4 +1,7 @@
+
 const jwt = require("jsonwebtoken");
+const crypto = require("crypto");
+
 function generateAccessToken(user) {
   return jwt.sign(
     {
@@ -9,9 +12,11 @@ function generateAccessToken(user) {
     {
       algorithm: "HS256",
       expiresIn: process.env.JWT_ACCESS_EXPIRES_IN,
-    },
+      jwtid: crypto.randomUUID(),
+    }
   );
 }
+
 function generateRefreshToken(user) {
   return jwt.sign(
     {
@@ -22,13 +27,17 @@ function generateRefreshToken(user) {
     {
       algorithm: "HS256",
       expiresIn: process.env.JWT_REFRESH_EXPIRES_IN,
-    },
+      jwtid: crypto.randomUUID(),
+    }
   );
 }
+
 function verifyAccessToken(token) {
-  const decoded = jwt.verify(token, process.env.JWT_ACCESS_SECRET, {
-    algorithms: ["HS256"],
-  });
+  const decoded = jwt.verify(
+    token,
+    process.env.JWT_ACCESS_SECRET,
+    { algorithms: ["HS256"] }
+  );
 
   if (decoded.type !== "access") {
     throw new Error("Invalid access token");
@@ -36,10 +45,13 @@ function verifyAccessToken(token) {
 
   return decoded;
 }
+
 function verifyRefreshToken(token) {
-  const decoded = jwt.verify(token, process.env.JWT_REFRESH_SECRET, {
-    algorithms: ["HS256"],
-  });
+  const decoded = jwt.verify(
+    token,
+    process.env.JWT_REFRESH_SECRET,
+    { algorithms: ["HS256"] }
+  );
 
   if (decoded.type !== "refresh") {
     throw new Error("Invalid refresh token");
@@ -47,9 +59,18 @@ function verifyRefreshToken(token) {
 
   return decoded;
 }
+
+function hashToken(token) {
+  return crypto
+    .createHash("sha256")
+    .update(token)
+    .digest("hex");
+}
+
 module.exports = {
   generateAccessToken,
   generateRefreshToken,
   verifyAccessToken,
   verifyRefreshToken,
+  hashToken,
 };
