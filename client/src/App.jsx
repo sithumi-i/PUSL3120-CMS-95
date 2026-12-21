@@ -6,11 +6,14 @@ import {
     Navigate,
 } from "react-router-dom";
 
-import { AuthProvider } from "./context/AuthContext";
+import { AuthProvider } from "./context/AuthContext.jsx";
 
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
+import UserManagement from "./pages/UserManagement";
+import Invitations from "./pages/Invitations";
+import AcceptInvitation from "./pages/AcceptInvitation";
 import ProtectedRoute from "./routes/ProtectedRoute";
 
 import "./App.css";
@@ -26,12 +29,37 @@ function App() {
                     />
 
                     <Route path="/login" element={<Login />} />
-                    <Route path="/register" element={<Register />} />
+
+                    <Route
+                        path="/register"
+                        element={<Register />}
+                    />
+
+                    <Route
+                        path="/accept-invitation"
+                        element={<AcceptInvitation />}
+                    />
 
                     <Route element={<ProtectedRoute />}>
                         <Route
                             path="/dashboard"
                             element={<Dashboard />}
+                        />
+                    </Route>
+
+                    <Route
+                        element={
+                            <ProtectedRoute allowedRoles={["admin"]} />
+                        }
+                    >
+                        <Route
+                            path="/users"
+                            element={<UserManagement />}
+                        />
+
+                        <Route
+                            path="/invitations"
+                            element={<Invitations />}
                         />
                     </Route>
 

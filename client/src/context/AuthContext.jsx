@@ -1,19 +1,13 @@
 
-import {
-    createContext,
-    useContext,
-    useEffect,
-    useState,
-} from "react";
+import { useEffect, useState } from "react";
 
+import AuthContext from "./authContextValue.js";
 import authService from "../services/authService";
 
 import {
     clearAccessToken,
     setUnauthorizedHandler,
 } from "../services/api";
-
-const AuthContext = createContext(null);
 
 let initializationPromise = null;
 
@@ -35,7 +29,6 @@ export function AuthProvider({ children }) {
     const [loading, setLoading] = useState(true);
     const [sessionError, setSessionError] = useState(null);
 
-    // Restore login session when application starts
     useEffect(() => {
         let active = true;
 
@@ -52,7 +45,6 @@ export function AuthProvider({ children }) {
                     setUser(data.user);
                     setWorkspace(data.workspace);
                 }
-
             } catch (error) {
                 if (active) {
                     clearAccessToken();
@@ -69,7 +61,6 @@ export function AuthProvider({ children }) {
                         );
                     }
                 }
-
             } finally {
                 if (active) {
                     setLoading(false);
@@ -140,16 +131,4 @@ export function AuthProvider({ children }) {
             {children}
         </AuthContext.Provider>
     );
-}
-
-export function useAuth() {
-    const context = useContext(AuthContext);
-
-    if (!context) {
-        throw new Error(
-            "useAuth must be used within AuthProvider"
-        );
-    }
-
-    return context;
 }

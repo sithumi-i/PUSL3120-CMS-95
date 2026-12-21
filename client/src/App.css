@@ -169,3 +169,205 @@
         grid-template-columns: 1fr;
     }
 }
+
+.primary-link {
+    display: inline-block;
+    padding: 11px 18px;
+    border-radius: 8px;
+    background: #4f46e5;
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.primary-link:hover {
+    background: #4338ca;
+    text-decoration: none;
+}
+
+.stat-value {
+    margin-top: 12px;
+    font-size: 32px;
+    font-weight: 700;
+    color: #4f46e5;
+}
+
+.management-panel {
+    margin-top: 28px;
+    padding: 24px;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+.management-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.management-toolbar h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.management-toolbar input {
+    width: 260px;
+    max-width: 100%;
+    padding: 11px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+.management-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 14px;
+}
+
+.management-table th {
+    background: #f8fafc;
+    color: #475569;
+    font-weight: 600;
+}
+
+.management-table th,
+.management-table td {
+    padding: 15px 12px;
+    border-bottom: 1px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.management-table select {
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: white;
+    color: #172033;
+}
+
+.role-badge,
+.status-badge {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: capitalize;
+}
+
+.role-badge {
+    background: #eef2ff;
+    color: #4338ca;
+}
+
+.status-badge.active {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.status-badge.inactive {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.danger-button,
+.activate-button {
+    padding: 8px 12px;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.danger-button {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.activate-button {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.success-message {
+    margin: 16px 0;
+    padding: 12px;
+    border: 1px solid #bbf7d0;
+    border-radius: 8px;
+    background: #f0fdf4;
+    color: #166534;
+    font-size: 14px;
+}
+
+@media (max-width: 600px) {
+    .management-panel {
+        padding: 16px;
+    }
+
+    .management-toolbar input {
+        width: 100%;
+    }
+}
+
+
+.management-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 480px;
+    margin-top: 20px;
+}
+
+.management-form label {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.management-form input,
+.management-form select,
+.invitation-result input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: white;
+    color: #172033;
+}
+
+.management-form button,
+.invitation-result button {
+    border: none;
+    margin-top: 8px;
+}
+
+.invitation-result {
+    margin-top: 24px;
+    padding: 20px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    overflow-wrap: anywhere;
+}
+
+.invitation-result h3 {
+    margin-top: 0;
+}
+
+.invitation-result p {
+    color: #64748b;
+    line-height: 1.6;
+}
+
+.invitation-result input {
+    margin: 12px 0;
+}
+
