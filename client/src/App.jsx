@@ -14,6 +14,7 @@ import Dashboard from "./pages/Dashboard";
 import UserManagement from "./pages/UserManagement";
 import Invitations from "./pages/Invitations";
 import AcceptInvitation from "./pages/AcceptInvitation";
+import Profile from "./pages/Profile";
 import ProtectedRoute from "./routes/ProtectedRoute";
 
 import "./App.css";
@@ -44,6 +45,11 @@ function App() {
                         <Route
                             path="/dashboard"
                             element={<Dashboard />}
+                        />
+
+                        <Route
+                            path="/profile"
+                            element={<Profile />}
                         />
                     </Route>
 
