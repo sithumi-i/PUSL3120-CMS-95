@@ -97,7 +97,7 @@ async function updateUserRole(req, res) {
         workspaceId: req.user.workspaceId,
       },
       { $set: { role } },
-      { new: true, runValidators: true }
+      { returnDocument: "after", runValidators: true }
     );
 
     if (!user) {
@@ -153,7 +153,7 @@ async function updateUserStatus(req, res) {
         workspaceId: req.user.workspaceId,
       },
       { $set: { status } },
-      { new: true, runValidators: true }
+      { returnDocument: "after", runValidators: true }
     );
 
     if (!user) {
@@ -209,7 +209,7 @@ async function updateProfile(req, res) {
       {
         $set: { name: name.trim() },
       },
-      { new: true, runValidators: true }
+      { returnDocument: "after", runValidators: true }
     );
 
     if (!user) {

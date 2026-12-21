@@ -147,7 +147,7 @@ async function revokeInvitation(req, res) {
       {
         $set: { status: "revoked" },
       },
-      { new: true }
+      { returnDocument: "after" }
     );
 
     if (!invitation) {
@@ -246,7 +246,7 @@ async function acceptInvitation(req, res) {
           acceptedAt: new Date(),
         },
       },
-      { new: true }
+      { returnDocument: "after" }
     );
 
     if (!claimedInvitation) {

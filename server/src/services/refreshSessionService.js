@@ -37,7 +37,7 @@ async function rotateRefreshSession(oldToken, user) {
         expiresAt: new Date(decoded.exp * 1000),
       },
     },
-    { new: true }
+    { returnDocument: "after" }
   );
 
   if (!session) {
