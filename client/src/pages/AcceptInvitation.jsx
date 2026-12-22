@@ -1,3 +1,4 @@
+import AuthLayout from "../layouts/AuthLayout";
 
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -72,8 +73,7 @@ export default function AcceptInvitation() {
 
     if (isAuthenticated) {
         return (
-            <main className="auth-page">
-                <section className="auth-card">
+            <AuthLayout>
                     <h1>Already signed in</h1>
 
                     <p>
@@ -87,15 +87,13 @@ export default function AcceptInvitation() {
                     >
                         Back to Dashboard
                     </Link>
-                </section>
-            </main>
+                </AuthLayout>
         );
     }
 
     return (
-        <main className="auth-page">
-            <section className="auth-card">
-                <div className="brand">OmniPost CMS</div>
+        <AuthLayout>
+                <div className="auth-mobile-brand">OmniPost CMS</div>
 
                 <h1>Join your organization</h1>
 
@@ -180,7 +178,6 @@ export default function AcceptInvitation() {
                 <p className="auth-footer">
                     <Link to="/login">Back to Sign in</Link>
                 </p>
-            </section>
-        </main>
+            </AuthLayout>
     );
 }

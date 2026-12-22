@@ -1,3 +1,4 @@
+import AuthLayout from "../layouts/AuthLayout";
 
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
@@ -80,9 +81,8 @@ export default function Register() {
     }
 
     return (
-        <main className="auth-page">
-            <section className="auth-card">
-                <div className="brand">OmniPost CMS</div>
+        <AuthLayout>
+                <div className="auth-mobile-brand">OmniPost CMS</div>
 
                 <h1>Create your account</h1>
                 <p className="muted">
@@ -188,7 +188,6 @@ export default function Register() {
                     Already have an account?{" "}
                     <Link to="/login">Sign in</Link>
                 </p>
-            </section>
-        </main>
+            </AuthLayout>
     );
 }

@@ -1,5 +1,6 @@
+import DashboardLayout from "../layouts/DashboardLayout";
 import { useEffect, useState } from "react";
-import { Link, Navigate } from "react-router-dom";
+import { Navigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import invitationService from "../services/invitationService";
 
@@ -125,14 +126,7 @@ export default function Invitations() {
   }
 
   return (
-    <main className="dashboard-page">
-      <header className="dashboard-header">
-        <div className="brand">OmniPost CMS</div>
-
-        <Link to="/dashboard" className="primary-link">
-          Back to Dashboard
-        </Link>
-      </header>
+    <DashboardLayout title="Employee Invitations">
 
       <section className="dashboard-content">
         <h1>Employee Invitations</h1>
@@ -273,6 +267,6 @@ export default function Invitations() {
           )}
         </section>
       </section>
-    </main>
+    </DashboardLayout>
   );
 }

@@ -1,6 +1,7 @@
+import DashboardLayout from "../layouts/DashboardLayout";
 
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+
 import { useAuth } from "../hooks/useAuth";
 import userService from "../services/userService";
 
@@ -121,14 +122,7 @@ export default function UserManagement() {
     );
 
     return (
-        <main className="dashboard-page">
-            <header className="dashboard-header">
-                <div className="brand">OmniPost CMS</div>
-
-                <Link to="/dashboard" className="primary-link">
-                    Back to Dashboard
-                </Link>
-            </header>
+        <DashboardLayout title="User Management">
 
             <section className="dashboard-content">
                 <h1>User Management</h1>
@@ -307,6 +301,6 @@ export default function UserManagement() {
                     )}
                 </section>
             </section>
-        </main>
+        </DashboardLayout>
     );
 }

@@ -1,135 +1,108 @@
 
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
+import DashboardLayout from "../layouts/DashboardLayout";
 
 export default function Dashboard() {
-    const { user, workspace, logout } = useAuth();
-    const navigate = useNavigate();
+    const { user, workspace } = useAuth();
 
-    const [error, setError] = useState("");
-    const [submitting, setSubmitting] = useState(false);
-
-    async function handleLogout() {
-        setSubmitting(true);
-        setError("");
-
-        try {
-            await logout();
-            navigate("/login", { replace: true });
-        } catch (error) {
-            setError(
-                error.response?.data?.message ||
-                "Logout failed. Please try again."
-            );
-        } finally {
-            setSubmitting(false);
-        }
-    }
+    const actions = [
+        ...(user.role === "admin"
+            ? [{
+                to: "/users",
+                title: "Manage users",
+                description: "Manage team members, roles and permissions.",
+            }]
+            : []),
+        ...(user.role === "admin" && workspace?.type === "organization"
+            ? [{
+                to: "/invitations",
+                title: "Invite employees",
+                description: "Add new members to your organization.",
+            }]
+            : []),
+        {
+            to: "/profile",
+            title: "My profile",
+            description: "View and update your account information.",
+        },
+    ];
 
     return (
-        <main className="dashboard-page">
-            <header className="dashboard-header">
-                <div className="brand">OmniPost CMS</div>
-
-                <div className="dashboard-actions">
-                    <Link
-                        to="/profile"
-                        className="primary-link"
-                    >
-                        My Profile
-                    </Link>
-
-                    <button
-                        onClick={handleLogout}
-                        disabled={submitting}
-                    >
-                        {submitting
-                            ? "Signing out..."
-                            : "Logout"}
-                    </button>
-                </div>
-            </header>
-
-            <section className="dashboard-content">
-                <h1>Welcome, {user.name}</h1>
-
+        <DashboardLayout title="Dashboard">
+            <div className="m1-page-heading">
+                <div className="m1-eyebrow">WORKSPACE OVERVIEW</div>
+                <h1>Welcome back, {user.name}!</h1>
                 <p className="muted">
-                    You are signed in to your workspace.
+                    Manage your workspace and team from one place.
+                </p>
+            </div>
+
+            <div className="dashboard-grid">
+                <article className="info-card">
+                    <h2>Workspace type</h2>
+                    <div className="m1-stat">{workspace?.type}</div>
+                    <p className="muted">{workspace?.name}</p>
+                </article>
+
+                <article className="info-card">
+                    <h2>Your role</h2>
+                    <div className="m1-stat">
+                        {user.role === "admin" ? "Administrator" : user.role}
+                    </div>
+                    <p className="muted">Workspace access level</p>
+                </article>
+
+                <article className="info-card">
+                    <h2>Account status</h2>
+                    <div className="m1-stat">
+                        <span className={`status-badge ${user.status}`}>
+                            {user.status}
+                        </span>
+                    </div>
+                    <p className="muted">Current account status</p>
+                </article>
+            </div>
+
+            <section className="management-panel">
+                <h2>Quick actions</h2>
+                <p className="muted">
+                    Access your workspace tools.
                 </p>
 
-                {error && (
-                    <div className="error-message" role="alert">
-                        {error}
-                    </div>
-                )}
-
-                <div className="dashboard-grid">
-                    <article className="info-card">
-                        <h2>Account information</h2>
-
-                        <p>
-                            <strong>Name:</strong> {user.name}
-                        </p>
-
-                        <p>
-                            <strong>Email:</strong> {user.email}
-                        </p>
-
-                        <p>
-                            <strong>Role:</strong> {user.role}
-                        </p>
-
-                        <p>
-                            <strong>Status:</strong> {user.status}
-                        </p>
-                    </article>
-
-                    <article className="info-card">
-                        <h2>Workspace information</h2>
-
-                        <p>
-                            <strong>Name:</strong> {workspace?.name}
-                        </p>
-
-                        <p>
-                            <strong>Type:</strong> {workspace?.type}
-                        </p>
-
-                        <p>
-                            <strong>Status:</strong> {workspace?.status}
-                        </p>
-                    </article>
-
-                    {user.role === "admin" && (
-                        <article className="info-card">
-                            <h2>Administration</h2>
-
-                            <p>
-                                Manage workspace users and permissions.
-                            </p>
-
-                            <div className="dashboard-actions">
-                                <Link
-                                    to="/users"
-                                    className="primary-link"
-                                >
-                                    Manage Users
-                                </Link>
-
-                                {workspace?.type === "organization" && (
-                                    <Link
-                                        to="/invitations"
-                                        className="primary-link"
-                                    >
-                                        Invite Employees
-                                    </Link>
-                                )}
+                <div className="m1-quick-actions">
+                    {actions.map((action) => (
+                        <Link
+                            key={action.to}
+                            to={action.to}
+                            className="m1-action-card"
+                        >
+                            <div>
+                                <strong>{action.title}</strong>
+                                <p>{action.description}</p>
                             </div>
-                        </article>
-                    )}
+                            <span aria-hidden="true">→</span>
+                        </Link>
+                    ))}
                 </div>
             </section>
-        </main>
+
+            <div className="m1-detail-grid">
+                <article className="info-card">
+                    <h2>Account information</h2>
+                    <p><strong>Name:</strong> {user.name}</p>
+                    <p><strong>Email:</strong> {user.email}</p>
+                    <p><strong>Role:</strong> {user.role}</p>
+                    <p><strong>Status:</strong> {user.status}</p>
+                </article>
+
+                <article className="info-card">
+                    <h2>Workspace information</h2>
+                    <p><strong>Name:</strong> {workspace?.name}</p>
+                    <p><strong>Type:</strong> {workspace?.type}</p>
+                    <p><strong>Status:</strong> {workspace?.status}</p>
+                </article>
+            </div>
+        </DashboardLayout>
     );
 }
