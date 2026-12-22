@@ -1,37 +1,81 @@
 
-import { useEffect, useState } from "react";
-import api from "./services/api";
+import {
+    BrowserRouter,
+    Routes,
+    Route,
+    Navigate,
+} from "react-router-dom";
+
+import { AuthProvider } from "./context/AuthContext.jsx";
+
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import Dashboard from "./pages/Dashboard";
+import UserManagement from "./pages/UserManagement";
+import Invitations from "./pages/Invitations";
+import AcceptInvitation from "./pages/AcceptInvitation";
+import Profile from "./pages/Profile";
+import ProtectedRoute from "./routes/ProtectedRoute";
+
 import "./App.css";
 
 function App() {
-    const [status, setStatus] = useState("Connecting...");
-    const [connected, setConnected] = useState(false);
-
-    useEffect(() => {
-        api.get("/health")
-            .then((response) => {
-                setStatus(response.data.message);
-                setConnected(response.data.success === true);
-            })
-            .catch(() => {
-                setStatus("Backend connection failed");
-                setConnected(false);
-            });
-    }, []);
-
     return (
-        <main style={{ textAlign: "center", padding: "50px" }}>
-            <h1>OmniPost CMS</h1>
-            <h2>Full Stack Development Project</h2>
+        <BrowserRouter>
+            <AuthProvider>
+                <Routes>
+                    <Route
+                        path="/"
+                        element={<Navigate to="/dashboard" replace />}
+                    />
 
-            <p>PUSL3120 - Group 95</p>
+                    <Route path="/login" element={<Login />} />
 
-            <h3>System Connection Status</h3>
+                    <Route
+                        path="/register"
+                        element={<Register />}
+                    />
 
-            <p style={{ color: connected ? "green" : "orange" }}>
-                {status}
-            </p>
-        </main>
+                    <Route
+                        path="/accept-invitation"
+                        element={<AcceptInvitation />}
+                    />
+
+                    <Route element={<ProtectedRoute />}>
+                        <Route
+                            path="/dashboard"
+                            element={<Dashboard />}
+                        />
+
+                        <Route
+                            path="/profile"
+                            element={<Profile />}
+                        />
+                    </Route>
+
+                    <Route
+                        element={
+                            <ProtectedRoute allowedRoles={["admin"]} />
+                        }
+                    >
+                        <Route
+                            path="/users"
+                            element={<UserManagement />}
+                        />
+
+                        <Route
+                            path="/invitations"
+                            element={<Invitations />}
+                        />
+                    </Route>
+
+                    <Route
+                        path="*"
+                        element={<Navigate to="/" replace />}
+                    />
+                </Routes>
+            </AuthProvider>
+        </BrowserRouter>
     );
 }
 

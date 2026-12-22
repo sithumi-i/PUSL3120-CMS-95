@@ -6,7 +6,10 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node src/server.js",
-    "dev": "nodemon src/server.js"
+    "dev": "nodemon src/server.js",
+    "test:m1": "npm run test:m1:unit && npm run test:m1:integration",
+    "test:m1:unit": "jest --runInBand --testEnvironment=node --testPathPatterns=tests/unit/member1",
+    "test:m1:integration": "node --test --test-concurrency=1 tests/integration/member1/*.test.js"
   },
   "keywords": [],
   "author": "",
